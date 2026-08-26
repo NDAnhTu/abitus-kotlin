@@ -34,7 +34,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pdftron.core.state.AppStateManager
+import com.example.pdftron.ui.components.ConfirmationDialog
 import kotlinx.coroutines.launch
 
 /**
@@ -58,6 +62,26 @@ fun HomeScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val appState by AppStateManager.appState.collectAsState()
+    var showLogoutConfirmDialog by remember { mutableStateOf(false) }
+
+    // Confirmation Dialog for logout
+    if (showLogoutConfirmDialog) {
+        ConfirmationDialog(
+            title = "ログアウト",
+            message = "ログアウトしますか？",
+            confirmText = "ログアウト",
+            dismissText = "キャンセル",
+            isDestructive = true,
+            onConfirm = {
+                showLogoutConfirmDialog = false
+                AppStateManager.logout()
+                onNavigateToLogin?.invoke()
+            },
+            onDismiss = {
+                showLogoutConfirmDialog = false
+            }
+        )
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -158,8 +182,7 @@ fun HomeScreen(
                         coroutineScope.launch {
                             drawerState.close()
                         }
-                        AppStateManager.logout()
-                        onNavigateToLogin?.invoke()
+                        showLogoutConfirmDialog = true
                     },
                     colors = NavigationDrawerItemDefaults.colors(
                         unselectedContainerColor = Color.Transparent

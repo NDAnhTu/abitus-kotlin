@@ -16,7 +16,7 @@ object RetrofitClient {
     private var customBaseUrl: String? = null
 
     val currentBaseUrl: String
-        get() = customBaseUrl ?: ApiConfig.BASE_HOST
+        get() = customBaseUrl ?: "${ApiConfig.BASE_HOST}${ApiConfig.API_VERSION}"
 
     private val headerInterceptor = okhttp3.Interceptor { chain ->
         val originalRequest = chain.request()

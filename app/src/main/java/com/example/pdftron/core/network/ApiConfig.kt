@@ -21,4 +21,5 @@ object ApiConfig {
     // todo: new WB8_stg
     const val BASE_HOST     = "https://wb8abitus-stg.bigal.work/"
     const val BASE_HOSTNAME = "wb8abitus-stg.bigal.work"
+    const val API_VERSION = "wiseapi/l/v1/"
 }
