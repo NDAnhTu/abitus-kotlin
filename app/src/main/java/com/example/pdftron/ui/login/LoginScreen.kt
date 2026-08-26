@@ -48,7 +48,8 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = viewModel()
+    viewModel: LoginViewModel = viewModel(),
+    onLoginSuccess: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -60,7 +61,8 @@ fun LoginScreen(
         viewModel.uiEvent.collectLatest { event ->
             when (event) {
                 is LoginUiEvent.LoginSuccess -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    onLoginSuccess()
                 }
                 is LoginUiEvent.LoginFailed -> {
                     Toast.makeText(context, event.error, Toast.LENGTH_SHORT).show()

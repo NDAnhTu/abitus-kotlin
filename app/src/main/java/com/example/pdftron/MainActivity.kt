@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.pdftron.core.loading.UniversalLoadingHost
-import com.example.pdftron.ui.login.LoginScreen
+import com.example.pdftron.ui.navigation.AppNavigation
 import com.example.pdftron.ui.theme.PdftronTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = Color.White
                     ) {
-                        LoginScreen()
+                        AppNavigation()
                     }
                 }
             }
@@ -35,8 +35,8 @@ class MainActivity : ComponentActivity() {
 
 @Preview(showBackground = true)
 @Composable
-fun LoginScreenPreview() {
+fun MainActivityPreview() {
     PdftronTheme(dynamicColor = false) {
-        LoginScreen()
+        AppNavigation()
     }
 }

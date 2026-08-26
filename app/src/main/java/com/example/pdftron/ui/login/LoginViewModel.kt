@@ -3,6 +3,9 @@ package com.example.pdftron.ui.login
 import androidx.lifecycle.viewModelScope
 import com.example.pdftron.core.base.BaseViewModel
 import com.example.pdftron.core.network.ApiResult
+import com.example.pdftron.core.state.AppStateManager
+import com.example.pdftron.data.model.User
+import com.example.pdftron.data.remote.FakeAuthApiService
 import com.example.pdftron.data.repository.AuthRepository
 import com.example.pdftron.data.repository.AuthRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +18,9 @@ import kotlinx.coroutines.launch
  * ViewModel managing Login screen business logic and state.
  */
 class LoginViewModel(
-    private val authRepository: AuthRepository = AuthRepositoryImpl()
+    private val authRepository: AuthRepository = AuthRepositoryImpl(
+        apiService = FakeAuthApiService()
+    )
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -78,13 +83,20 @@ class LoginViewModel(
             when (val result = authRepository.login(studentId, password)) {
                 is ApiResult.Success -> {
                     val welcomeMsg = result.data.message ?: "ログインに成功しました"
+                    val user = result.data.user ?: User(studentId = result.data.userId ?: studentId)
                     _uiState.update {
                         it.copy(
                             isLoggedIn = true,
-                            currentUser = result.data.user ?: com.example.pdftron.data.model.User(studentId = result.data.userId ?: studentId),
+                            currentUser = user,
                             errorMessage = null
                         )
                     }
+                    // Đồng bộ trạng thái toàn cục với AppStateManager
+                    AppStateManager.setLoggedIn(
+                        isLoggedIn = true,
+                        user = user,
+                        token = result.data.token
+                    )
                     sendEvent(LoginUiEvent.LoginSuccess(welcomeMsg))
                 }
                 is ApiResult.Error -> {
